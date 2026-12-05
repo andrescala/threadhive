@@ -2,6 +2,7 @@
 
 import mongoose from "mongoose";
 import dotenv from "dotenv";
+import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import Subreddit from "../models/Subreddit.js";
 import Thread from "../models/Thread.js";
@@ -40,7 +41,15 @@ async function clearDatabase() {
 // Insert users
 async function insertUsers() {
   try {
-    const createdUsers = await User.insertMany(users);
+    // Hash passwords the same way registration does (authService), since
+    // insertMany stores values as-is and login compares with bcrypt.
+    const hashedUsers = await Promise.all(
+      users.map(async (user) => ({
+        ...user,
+        password: await bcrypt.hash(user.password, 10),
+      }))
+    );
+    const createdUsers = await User.insertMany(hashedUsers);
     console.log(`Inserted ${createdUsers.length} users`);
     return createdUsers;
   } catch (error) {
