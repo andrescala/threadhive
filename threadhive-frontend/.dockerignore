@@ -1,0 +1,7 @@
+node_modules
+dist
+tests
+README.md
+npm-debug.log
+Dockerfile
+.dockerignore
